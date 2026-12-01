@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI calls go through `@lovable.dev/ai-gateway` in `src/lib/plume.server.ts`, exposed by `src/lib/plume.functions.ts`. Why: keeps the key and prompts on the server.
+- AI helpers return `{ ok: true, ... } | { ok: false, message }` and never a fallback result. Why: the UI must show a real error instead of invented corrections.
+- User texts are never stored or logged (log error codes only). Why: personal texts must stay private.
+- Zod schemas, limits and labels shared by client and server live in `src/lib/plume.schemas.ts`. Why: one source for validation on both sides.
+- Colors, gradients, shadows and fonts are tokens in `src/styles.css`; components use them, no hard-coded colors. Why: one pastel theme to evolve.
+- Shared chrome (header, mobile tab bar, footer) lives in `src/components/site-chrome.tsx` and is rendered by `__root.tsx`. Why: one navigation for every page.
+- UI copy is French and uses "tu". Why: matches the brand voice.

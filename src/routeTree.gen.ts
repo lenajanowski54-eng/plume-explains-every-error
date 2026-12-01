@@ -10,33 +10,79 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApprendreRouteImport } from './routes/apprendre'
+import { Route as CorrectionRouteImport } from './routes/correction'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as ReformulationRouteImport } from './routes/reformulation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApprendreRoute = ApprendreRouteImport.update({
+  id: '/apprendre',
+  path: '/apprendre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CorrectionRoute = CorrectionRouteImport.update({
+  id: '/correction',
+  path: '/correction',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReformulationRoute = ReformulationRouteImport.update({
+  id: '/reformulation',
+  path: '/reformulation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/apprendre': typeof ApprendreRoute
+  '/correction': typeof CorrectionRoute
+  '/profil': typeof ProfilRoute
+  '/reformulation': typeof ReformulationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/apprendre': typeof ApprendreRoute
+  '/correction': typeof CorrectionRoute
+  '/profil': typeof ProfilRoute
+  '/reformulation': typeof ReformulationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/apprendre': typeof ApprendreRoute
+  '/correction': typeof CorrectionRoute
+  '/profil': typeof ProfilRoute
+  '/reformulation': typeof ReformulationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/apprendre' | '/correction' | '/profil' | '/reformulation'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/apprendre' | '/correction' | '/profil' | '/reformulation'
+  id:
+    | '__root__'
+    | '/'
+    | '/apprendre'
+    | '/correction'
+    | '/profil'
+    | '/reformulation'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApprendreRoute: typeof ApprendreRoute
+  CorrectionRoute: typeof CorrectionRoute
+  ProfilRoute: typeof ProfilRoute
+  ReformulationRoute: typeof ReformulationRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +94,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apprendre': {
+      id: '/apprendre'
+      path: '/apprendre'
+      fullPath: '/apprendre'
+      preLoaderRoute: typeof ApprendreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/correction': {
+      id: '/correction'
+      path: '/correction'
+      fullPath: '/correction'
+      preLoaderRoute: typeof CorrectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reformulation': {
+      id: '/reformulation'
+      path: '/reformulation'
+      fullPath: '/reformulation'
+      preLoaderRoute: typeof ReformulationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApprendreRoute: ApprendreRoute,
+  CorrectionRoute: CorrectionRoute,
+  ProfilRoute: ProfilRoute,
+  ReformulationRoute: ReformulationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
