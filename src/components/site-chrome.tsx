@@ -26,8 +26,8 @@ export function PlumeLogo({ className = "" }: { className?: string }) {
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6">
           <Link to="/" aria-label="PLUME, accueil">
             <PlumeLogo />
           </Link>
@@ -46,7 +46,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 pb-24 md:pb-0">{children}</main>
+      <main className="flex-1 pb-[calc(6rem_+_env(safe-area-inset-bottom))] md:pb-0">{children}</main>
 
       <footer className="hidden border-t border-border/60 py-8 text-center text-sm text-muted-foreground md:block">
         PLUME · Écris mieux, en toute simplicité.

@@ -1,0 +1,24 @@
+{
+  "name": "PLUME — Assistant de français",
+  "short_name": "PLUME",
+  "description": "Corrige ton français, comprends tes erreurs et reformule tes textes. Écris mieux, en toute simplicité.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fdf8ee",
+  "theme_color": "#fdf8ee",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Corriger un texte", "short_name": "Correction", "url": "/correction", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Reformuler un texte", "short_name": "Reformulation", "url": "/reformulation", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
