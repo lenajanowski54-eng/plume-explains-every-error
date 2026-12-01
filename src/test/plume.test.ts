@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { highlightErrors } from "@/lib/plume-highlight";
-import { MAX_TEXT_LENGTH, correctionSchema, textInputSchema } from "@/lib/plume.schemas";
+import {
+  MAX_TEXT_LENGTH,
+  QUIZ_LENGTH,
+  correctionSchema,
+  credentialsSchema,
+  quizSchema,
+  textInputSchema,
+} from "@/lib/plume.schemas";
 
 describe("text input rules", () => {
   it("rejects an empty text", () => {
@@ -37,5 +44,39 @@ describe("highlightErrors", () => {
 
   it("leaves the text whole when a passage is not found", () => {
     expect(highlightErrors("Bonjour.", ["absent"])).toEqual([{ text: "Bonjour.", errorIndex: null }]);
+  });
+});
+
+describe("quiz result", () => {
+  const question = {
+    question: "Ils ___ au cinéma.",
+    choices: ["vont", "vons", "va", "vas"],
+    answer_index: 0,
+    explanation: "x",
+    rule: "y",
+  };
+  const quizOf = (questions: unknown[]) => quizSchema.safeParse({ questions });
+
+  it("accepts a full quiz with four choices per question", () => {
+    expect(quizOf(Array.from({ length: QUIZ_LENGTH }, () => question)).success).toBe(true);
+  });
+
+  it("is refused when incomplete, or when the right answer points outside the choices", () => {
+    expect(quizOf([question]).success).toBe(false);
+    const broken = Array.from({ length: QUIZ_LENGTH }, () => ({ ...question, answer_index: 4 }));
+    expect(quizOf(broken).success).toBe(false);
+  });
+
+  it("is refused when two choices are identical", () => {
+    const twin = { ...question, choices: ["vont", "vont", "va", "vas"] };
+    expect(quizOf(Array.from({ length: QUIZ_LENGTH }, () => twin)).success).toBe(false);
+  });
+});
+
+describe("account credentials", () => {
+  it("needs a valid email and a password of at least 8 characters", () => {
+    expect(credentialsSchema.safeParse({ email: "lena@exemple.fr", password: "12345678" }).success).toBe(true);
+    expect(credentialsSchema.safeParse({ email: "lena", password: "12345678" }).success).toBe(false);
+    expect(credentialsSchema.safeParse({ email: "lena@exemple.fr", password: "1234567" }).success).toBe(false);
   });
 });

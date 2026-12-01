@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApprendreRouteImport } from './routes/apprendre'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CorrectionRouteImport } from './routes/correction'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as ReformulationRouteImport } from './routes/reformulation'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const ApprendreRoute = ApprendreRouteImport.update({
   id: '/apprendre',
   path: '/apprendre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CorrectionRoute = CorrectionRouteImport.update({
@@ -40,49 +47,78 @@ const ReformulationRoute = ReformulationRouteImport.update({
   path: '/reformulation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apprendre': typeof ApprendreRoute
+  '/auth': typeof AuthRoute
   '/correction': typeof CorrectionRoute
   '/profil': typeof ProfilRoute
   '/reformulation': typeof ReformulationRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apprendre': typeof ApprendreRoute
+  '/auth': typeof AuthRoute
   '/correction': typeof CorrectionRoute
   '/profil': typeof ProfilRoute
   '/reformulation': typeof ReformulationRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/apprendre': typeof ApprendreRoute
+  '/auth': typeof AuthRoute
   '/correction': typeof CorrectionRoute
   '/profil': typeof ProfilRoute
   '/reformulation': typeof ReformulationRoute
+  '/reset-password': typeof ResetPasswordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/apprendre' | '/correction' | '/profil' | '/reformulation'
+  fullPaths:
+    | '/'
+    | '/apprendre'
+    | '/auth'
+    | '/correction'
+    | '/profil'
+    | '/reformulation'
+    | '/reset-password'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/apprendre' | '/correction' | '/profil' | '/reformulation'
+  to:
+    | '/'
+    | '/apprendre'
+    | '/auth'
+    | '/correction'
+    | '/profil'
+    | '/reformulation'
+    | '/reset-password'
   id:
     | '__root__'
     | '/'
     | '/apprendre'
+    | '/auth'
     | '/correction'
     | '/profil'
     | '/reformulation'
+    | '/reset-password'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApprendreRoute: typeof ApprendreRoute
+  AuthRoute: typeof AuthRoute
   CorrectionRoute: typeof CorrectionRoute
   ProfilRoute: typeof ProfilRoute
   ReformulationRoute: typeof ReformulationRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/apprendre'
       fullPath: '/apprendre'
       preLoaderRoute: typeof ApprendreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/correction': {
@@ -122,15 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReformulationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApprendreRoute: ApprendreRoute,
+  AuthRoute: AuthRoute,
   CorrectionRoute: CorrectionRoute,
   ProfilRoute: ProfilRoute,
   ReformulationRoute: ReformulationRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

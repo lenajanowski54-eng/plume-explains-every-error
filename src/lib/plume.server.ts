@@ -7,7 +7,14 @@ import {
 
 import {
   correctionSchema,
+  quizSchema,
+  ERROR_TYPE_LABELS,
+  QUIZ_CHOICE_COUNT,
+  QUIZ_LENGTH,
   type CorrectionResult,
+  type ErrorType,
+  type QuizLevel,
+  type QuizResult,
   type RephraseResult,
   type RephraseStyle,
   type ServiceFailure,
@@ -70,7 +77,10 @@ const STYLE_GUIDES: Record<RephraseStyle, string> = {
   simple: "un style plus simple : mots courants et phrases courtes",
 };
 
-function failure(error: unknown, action: string): ServiceFailure {
+const NO_ANSWER =
+  "Le service n'a pas répondu. Aucun résultat n'a été généré : ton texte est intact, réessaie dans un instant.";
+
+function failure(error: unknown, action: string, noAnswer = NO_ANSWER): ServiceFailure {
   // Provider details stay in the server log; the text itself is never logged.
   if (error instanceof GatewayError) {
     console.error(`[plume] ${action} failed`, error.code, error.httpStatus, error.ids);
@@ -86,13 +96,10 @@ function failure(error: unknown, action: string): ServiceFailure {
   if (error instanceof PaymentRequiredError) {
     return {
       ok: false,
-      message: "Le service de correction est momentanément indisponible. Réessaie un peu plus tard.",
+      message: "Le service est momentanément indisponible. Réessaie un peu plus tard.",
     };
   }
-  return {
-    ok: false,
-    message: "Le service n'a pas répondu. Aucun résultat n'a été généré : ton texte est intact, réessaie dans un instant.",
-  };
+  return { ok: false, message: noAnswer };
 }
 
 export async function correctText(text: string): Promise<CorrectionResult> {
@@ -137,5 +144,74 @@ Réponds uniquement avec le texte reformulé, sans guillemets ni commentaire.`,
     return { ok: true, text: result };
   } catch (error) {
     return failure(error, "rephrase");
+  }
+}
+
+const QUIZ_FORMAT = {
+  type: "json_schema" as const,
+  name: "quiz",
+  strict: true,
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["questions"],
+    properties: {
+      questions: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["question", "choices", "answer_index", "explanation", "rule"],
+          properties: {
+            question: { type: "string" },
+            choices: { type: "array", items: { type: "string" } },
+            answer_index: { type: "integer" },
+            explanation: { type: "string" },
+            rule: { type: "string" },
+          },
+        },
+      },
+    },
+  },
+};
+
+const LEVEL_GUIDES: Record<QuizLevel, string> = {
+  facile: "facile : règles de base, niveau début de collège",
+  moyen: "moyen : pièges courants, niveau fin de collège ou lycée",
+  difficile: "difficile : cas subtils et exceptions, niveau adulte exigeant",
+};
+
+export async function generateQuiz(theme: ErrorType, level: QuizLevel): Promise<QuizResult> {
+  try {
+    const stream = await streamResponse({
+      model: MODEL,
+      instructions: `Tu es PLUME, un professeur de français rigoureux et bienveillant.
+Crée un quiz de ${QUIZ_LENGTH} questions à choix multiples sur le thème « ${ERROR_TYPE_LABELS[theme]} » en français, de niveau ${LEVEL_GUIDES[level]}.
+Chaque question porte sur un point différent et a exactement ${QUIZ_CHOICE_COUNT} propositions toutes différentes, dont UNE SEULE est correcte sans ambiguïté selon les règles du français standard.
+Varie les formes : phrase à compléter, forme correcte à choisir, phrase sans faute à repérer.
+Pour chaque question :
+- "question" : l'énoncé, clair et court (utilise « ___ » pour un mot à compléter).
+- "choices" : les ${QUIZ_CHOICE_COUNT} propositions, sans numéro ni lettre devant.
+- "answer_index" : la position de la bonne réponse dans "choices", de 0 à ${QUIZ_CHOICE_COUNT - 1}. Varie cette position d'une question à l'autre.
+- "explanation" : pourquoi cette réponse est la bonne, en une ou deux phrases simples, en tutoyant.
+- "rule" : la règle de français correspondante, formulée clairement.
+Vérifie chaque réponse avant de répondre. Réponds en français.`,
+      input: [{ role: "user", content: "Génère un nouveau quiz, différent des exemples classiques." }],
+      reasoning: { effort: "low" },
+      text: { format: QUIZ_FORMAT },
+    });
+    let output = "";
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") output += event.delta;
+    }
+    const parsed = quizSchema.safeParse(JSON.parse(output));
+    if (!parsed.success) throw new Error("InvalidQuizShape");
+    return { ok: true, quiz: parsed.data };
+  } catch (error) {
+    return failure(
+      error,
+      "quiz",
+      "Le service n'a pas répondu. Aucun quiz n'a été généré : réessaie dans un instant.",
+    );
   }
 }

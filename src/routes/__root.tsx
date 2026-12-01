@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa-register";
+import { supabase } from "../integrations/supabase/client";
+import { SESSION_USER_KEY, toSessionUser } from "../hooks/use-session-user";
 import { SiteChrome } from "../components/site-chrome";
 import { Toaster } from "../components/ui/sonner";
 
@@ -146,9 +148,26 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   useEffect(() => {
     void registerServiceWorker();
   }, []);
+
+  // The only auth listener in the app: it keeps the "who is signed in" cache entry current
+  // and refreshes routes and queries on real identity changes only.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      queryClient.setQueryData(SESSION_USER_KEY, toSessionUser(session));
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") {
+        void queryClient.invalidateQueries({
+          predicate: (query) => query.queryKey[0] !== SESSION_USER_KEY[0],
+        });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
