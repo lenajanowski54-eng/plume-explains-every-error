@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -16,6 +16,8 @@ import { toast } from "sonner";
 
 import { ErrorCard, LoadingCard, PageIntro, PrivacyNote, TextArea } from "@/components/plume-ui";
 import { Button } from "@/components/ui/button";
+import { useSessionUser } from "@/hooks/use-session-user";
+import { supabase } from "@/integrations/supabase/client";
 import { highlightErrors } from "@/lib/plume-highlight";
 import { correctTextFn } from "@/lib/plume.functions";
 import {
@@ -56,6 +58,8 @@ const SERVICE_DOWN =
 function CorrectionPage() {
   const [text, setText] = useState("");
   const correct = useServerFn(correctTextFn);
+  const { data: user } = useSessionUser();
+  const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: async (value: string) => {
       const result = await correct({ data: { text: value } });
@@ -63,6 +67,13 @@ function CorrectionPage() {
       return { source: value.trim(), correction: result.correction };
     },
     onSuccess: ({ correction }) => {
+      // Signed-in users get one more correction on their profile: a counter only, never the text.
+      if (user) {
+        void supabase.rpc("record_correction").then(({ error }) => {
+          if (error) console.error("[plume] correction count failed", error.code);
+          else void queryClient.invalidateQueries({ queryKey: ["profile"] });
+        });
+      }
       const count = correction.errors.length;
       toast.success(
         count === 0

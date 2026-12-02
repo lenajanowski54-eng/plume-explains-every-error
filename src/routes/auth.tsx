@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useSessionUser } from "@/hooks/use-session-user";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-messages";
-import { MIN_PASSWORD_LENGTH, credentialsSchema } from "@/lib/plume.schemas";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, credentialsSchema, signupSchema } from "@/lib/plume.schemas";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -40,6 +40,7 @@ function AuthPage() {
   const [mode, setMode] = useState<Mode>("connexion");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const { data: user } = useSessionUser();
   const navigate = useNavigate();
@@ -55,16 +56,23 @@ function AuthPage() {
         if (error) throw new Error(authErrorMessage(error));
         return "reset-sent";
       }
-      const parsed = credentialsSchema.safeParse({ email, password });
-      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "");
       if (mode === "connexion") {
+        const parsed = credentialsSchema.safeParse({ email, password });
+        if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "");
         const { error } = await supabase.auth.signInWithPassword(parsed.data);
         if (error) throw new Error(authErrorMessage(error));
         return "signed-in";
       }
+      const parsed = signupSchema.safeParse({ email, password, displayName });
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "");
       const { data, error } = await supabase.auth.signUp({
-        ...parsed.data,
-        options: { emailRedirectTo: window.location.origin },
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          // Copied into the profile when the account is created.
+          data: { display_name: parsed.data.displayName },
+        },
       });
       if (error) throw new Error(authErrorMessage(error));
       // An address that already has an account comes back with no identity attached.
@@ -134,7 +142,7 @@ function AuthPage() {
       <PageIntro title={title}>
         {mode === "oubli"
           ? "Indique ton adresse email : tu recevras un lien pour choisir un nouveau mot de passe."
-          : "Un compte te permet de garder tes scores de quiz. La correction reste accessible sans compte."}
+          : "Un compte te permet de garder tes scores et de suivre ton niveau. La correction reste accessible sans compte."}
       </PageIntro>
 
       {mode !== "oubli" && (
@@ -161,6 +169,20 @@ function AuthPage() {
         }}
         className="rounded-3xl border border-border bg-card p-4 shadow-soft sm:p-6"
       >
+        {mode === "inscription" && (
+          <div className="mb-4">
+            <Label htmlFor="prenom">Prénom</Label>
+            <Input
+              id="prenom"
+              type="text"
+              autoComplete="given-name"
+              maxLength={MAX_NAME_LENGTH}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className={FIELD}
+            />
+          </div>
+        )}
         <Label htmlFor="email">Adresse email</Label>
         <Input
           id="email"

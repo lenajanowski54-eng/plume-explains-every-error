@@ -6,7 +6,9 @@ import {
   QUIZ_LENGTH,
   correctionSchema,
   credentialsSchema,
+  progressOf,
   quizSchema,
+  signupSchema,
   textInputSchema,
 } from "@/lib/plume.schemas";
 
@@ -78,5 +80,39 @@ describe("account credentials", () => {
     expect(credentialsSchema.safeParse({ email: "lena@exemple.fr", password: "12345678" }).success).toBe(true);
     expect(credentialsSchema.safeParse({ email: "lena", password: "12345678" }).success).toBe(false);
     expect(credentialsSchema.safeParse({ email: "lena@exemple.fr", password: "1234567" }).success).toBe(false);
+  });
+});
+
+describe("sign-up", () => {
+  it("needs a first name in addition to email and password", () => {
+    const base = { email: "lena@exemple.fr", password: "12345678" };
+    expect(signupSchema.safeParse({ ...base, displayName: "Léna" }).success).toBe(true);
+    expect(signupSchema.safeParse({ ...base, displayName: "  " }).success).toBe(false);
+  });
+});
+
+describe("progression levels", () => {
+  it("starts at level 1 with no activity", () => {
+    expect(progressOf({ goodAnswers: 0, corrections: 0 })).toMatchObject({
+      points: 0,
+      level: 1,
+      name: "Débutant",
+      toNext: 50,
+    });
+  });
+
+  it("counts 10 points per good answer and 5 per correction, and climbs levels", () => {
+    expect(progressOf({ goodAnswers: 4, corrections: 2 })).toMatchObject({
+      points: 50,
+      level: 2,
+      name: "Apprenti",
+      toNext: 100,
+      ratio: 0,
+    });
+    expect(progressOf({ goodAnswers: 100, corrections: 0 })).toMatchObject({
+      level: 5,
+      toNext: null,
+      ratio: 1,
+    });
   });
 });

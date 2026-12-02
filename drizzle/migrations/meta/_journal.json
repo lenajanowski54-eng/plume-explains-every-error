@@ -8,6 +8,13 @@
       "when": 1796154883498,
       "tag": "0000_create_quiz_results",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796215350380,
+      "tag": "0001_create_profiles",
+      "breakpoints": true
     }
   ]
 }

@@ -122,3 +122,56 @@ export const credentialsSchema = z.object({
     .min(MIN_PASSWORD_LENGTH, `Ton mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`)
     .max(72, "Ton mot de passe est trop long (72 caractères maximum)."),
 });
+
+export const MAX_NAME_LENGTH = 40;
+
+export const displayNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Indique ton prénom.")
+  .max(MAX_NAME_LENGTH, `Ton prénom est trop long (${MAX_NAME_LENGTH} caractères maximum).`);
+
+export const signupSchema = credentialsSchema.extend({ displayName: displayNameSchema });
+
+/** Progression: points come from good quiz answers and from corrections done while signed in. */
+export const POINTS_PER_GOOD_ANSWER = 10;
+export const POINTS_PER_CORRECTION = 5;
+
+export const LEVELS = [
+  { name: "Débutant", from: 0 },
+  { name: "Apprenti", from: 50 },
+  { name: "Confirmé", from: 150 },
+  { name: "Expert", from: 400 },
+  { name: "Maître des mots", from: 1000 },
+] as const;
+
+export type Progress = {
+  points: number;
+  /** 1-based level number. */
+  level: number;
+  name: string;
+  /** Points still needed for the next level; null at the last level. */
+  toNext: number | null;
+  nextName: string | null;
+  /** Share of the current level already covered, from 0 to 1. */
+  ratio: number;
+};
+
+export function progressOf(stats: { goodAnswers: number; corrections: number }): Progress {
+  const points =
+    stats.goodAnswers * POINTS_PER_GOOD_ANSWER + stats.corrections * POINTS_PER_CORRECTION;
+  let index = 0;
+  LEVELS.forEach((level, i) => {
+    if (points >= level.from) index = i;
+  });
+  const current = LEVELS[index] ?? LEVELS[0];
+  const next = LEVELS[index + 1];
+  return {
+    points,
+    level: index + 1,
+    name: current.name,
+    toNext: next ? next.from - points : null,
+    nextName: next ? next.name : null,
+    ratio: next ? (points - current.from) / (next.from - current.from) : 1,
+  };
+}

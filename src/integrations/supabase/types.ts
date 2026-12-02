@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          corrections_count: number
+          created_at: string
+          display_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          corrections_count?: number
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          corrections_count?: number
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       quiz_results: {
         Row: {
           created_at: string
@@ -50,7 +72,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_correction: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
